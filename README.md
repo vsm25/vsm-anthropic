@@ -1,1 +1,1 @@
-# vsm-everygen
+# vsm-anthropic
