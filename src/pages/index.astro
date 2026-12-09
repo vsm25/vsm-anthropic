@@ -1,0 +1,209 @@
+---
+import '../styles/global.css';
+
+// Videos are hosted on R2. Use a new -vN name when a video changes (files are cached for 1 year).
+const VIDEO_BASE = 'https://assets.vikramsm.com';
+const PHONE = '(max-width: 600px)';
+const videoSources = [
+  { media: PHONE, src: 'superlogical-1080-av1-v1.mp4', type: 'video/mp4; codecs="av01.0.04M.10"' },
+  { media: PHONE, src: 'superlogical-1080-h264-v1.mp4', type: 'video/mp4; codecs="avc1.640032"' },
+  { src: 'superlogical-1440-av1-v1.mp4', type: 'video/mp4; codecs="av01.0.08M.10"' },
+  { src: 'superlogical-1440-h264-v1.mp4', type: 'video/mp4; codecs="avc1.640032"' },
+];
+const slides = Array.from({ length: 20 }, (_, i) => `/assets/slides/superlog-${String(i + 1).padStart(2, '0')}.webp`);
+
+const links = [
+  { label: 'hello@vikramsm.com', href: 'mailto:hello@vikramsm.com' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/vikram-sm' },
+  { label: '@vsmxyz', href: 'https://x.com/vsmxyz' },
+];
+
+const highlights = [
+  'Led design at a data security startup (now acquired). Shipped every week for 150+ weeks.',
+  'Experience as an early design hire working directly with founders',
+  'Comfortable working across the design-dev spectrum.',
+  'Explains hard things with diagrams and Cartesian planes.',
+];
+
+const lookingFor = [
+  'is a designer and technologist with a keen eye to detail',
+  'cares relentlessly about the humans who rely on patiently crafted software to enrich their lives',
+  'shows up everyday and puts in the work',
+  'is always learning, and always failing',
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f5f5" />
+    <meta name="description" content="Vikram SM is a designer and technologist building thoughtful products, systems, and experiences." />
+    <title>Vikram SM — Designer & Technologist</title>
+    <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <main class="page">
+      <section class="column intro">
+        <div class="intro-copy">
+          <div class="identity">
+            <p class="strong">Vikram SM</p>
+            <p>Designer and Technologist</p>
+          </div>
+          <div class="bio strong">
+            <p>My lifelong pursuit is to design experiences that bridge the gap between humans and increasingly complex systems.</p>
+            <p>My work is driven by boundless passion, and endless curiosity. My inspiration comes from philosophy, the sciences, and the natural and built world around me.</p>
+            <p>Currently based in Seattle, WA. Open to go where the wind takes me.</p>
+          </div>
+        </div>
+        <nav class="links" aria-label="Contact">
+          {links.map(({ label, href }) => (
+            <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+          ))}
+        </nav>
+      </section>
+
+      <div class="placeholder">
+        <video class="showreel" width="1440" height="810" poster={slides[0]} autoplay muted loop playsinline preload="metadata" aria-label="Superlogical work samples">
+          {videoSources.map(({ media, src, type }) => <source media={media} src={`${VIDEO_BASE}/${src}`} type={type} />)}
+        </video>
+        <script is:inline>
+          // Runs before the video loads: reduced-motion users get the still slideshow, and the video never downloads.
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const video = document.currentScript.previousElementSibling;
+            video.removeAttribute('autoplay');
+            video.querySelectorAll('source').forEach((source) => source.remove());
+            video.load();
+            video.hidden = true;
+          }
+        </script>
+        <div class="slides" data-slides={JSON.stringify(slides)} hidden>
+          <canvas width="1440" height="810" role="img" tabindex="0" aria-label={`Superlogical work sample 1 of ${slides.length}`}></canvas>
+          <div class="slides-nav">
+            <button type="button" data-step="-1" aria-label="Previous image">&larr;</button>
+            <span class="slides-count" aria-live="polite">01 / {String(slides.length).padStart(2, '0')}</span>
+            <button type="button" data-step="1" aria-label="Next image">&rarr;</button>
+          </div>
+        </div>
+      </div>
+      <script>
+        const video = document.querySelector<HTMLVideoElement>('.showreel');
+        const slidesRoot = document.querySelector<HTMLElement>('.slides');
+
+        if (video && !video.hidden) {
+          // Some phones need the muted property, not only the attribute, to allow autoplay.
+          video.muted = true;
+          video.playsInline = true;
+
+          // If the browser blocks autoplay (iPhone Low Power Mode, data saver), start on the first tap.
+          const startOnTap = () => {
+            const start = () => {
+              video.play().catch(() => {});
+              document.removeEventListener('touchend', start);
+              document.removeEventListener('click', start);
+            };
+            document.addEventListener('touchend', start, { passive: true });
+            document.addEventListener('click', start);
+          };
+          const play = () => video.play().catch(startOnTap);
+
+          // Play while on screen and the tab is visible. Pause only after it was seen and then left,
+          // so the browser's own autoplay is never stopped at page load.
+          let onScreen = false;
+          const sync = () => {
+            if (onScreen && document.visibilityState === 'visible') play();
+            else if (!video.paused) video.pause();
+          };
+          new IntersectionObserver(([entry]) => {
+            const wasOnScreen = onScreen;
+            onScreen = entry.isIntersecting;
+            if (onScreen || wasOnScreen) sync();
+          }).observe(video);
+          document.addEventListener('visibilitychange', sync);
+        } else if (slidesRoot) {
+          // Reduced motion: still images on a canvas, changed only by the user.
+          const urls: string[] = JSON.parse(slidesRoot.dataset.slides ?? '[]');
+          const canvas = slidesRoot.querySelector('canvas')!;
+          const ctx = canvas.getContext('2d')!;
+          const count = slidesRoot.querySelector('.slides-count')!;
+          const cache = new Map<number, Promise<HTMLImageElement>>();
+          const pad = (n: number) => String(n).padStart(2, '0');
+          let index = 0;
+
+          const load = (i: number) => {
+            if (!cache.has(i)) {
+              const img = new Image();
+              img.src = urls[i];
+              cache.set(i, img.decode().then(() => img));
+            }
+            return cache.get(i)!;
+          };
+
+          const show = async (i: number) => {
+            index = (i + urls.length) % urls.length;
+            const current = index;
+            count.textContent = `${pad(index + 1)} / ${pad(urls.length)}`;
+            canvas.setAttribute('aria-label', `Superlogical work sample ${index + 1} of ${urls.length}`);
+            const img = await load(current);
+            if (current !== index) return;
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            load((current + 1) % urls.length);
+            load((current - 1 + urls.length) % urls.length);
+          };
+
+          slidesRoot.hidden = false;
+          slidesRoot.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) => {
+            button.addEventListener('click', () => show(index + Number(button.dataset.step)));
+          });
+          canvas.addEventListener('click', () => show(index + 1));
+          canvas.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowRight') show(index + 1);
+            else if (event.key === 'ArrowLeft') show(index - 1);
+            else return;
+            event.preventDefault();
+          });
+          show(0);
+        }
+      </script>
+
+      <section class="column details">
+        <div class="block">
+          <h2>Highlights</h2>
+          <ul>{highlights.map((item) => <li>{item}</li>)}</ul>
+        </div>
+
+        <img class="divider" src="/assets/divider.svg" width="560" height="1" alt="" />
+
+        <div class="blocks">
+          <div class="block">
+            <h2>Why me?</h2>
+            <div class="prose">
+              <p>Intention and care. These form my core - something that modern methods of building software are losing.</p>
+              <div>
+                <p>If you are looking for someone who:</p>
+                <ul>{lookingFor.map((item) => <li>{item}</li>)}</ul>
+              </div>
+              <p>I am all of the above.</p>
+            </div>
+          </div>
+          <div class="block">
+            <h2>On AI</h2>
+            <div>
+              <p>Artificial Intelligence is a tool that aids me.</p>
+              <p>It guides me, but it will never consume me.</p>
+              <p>It enhances my work, but it cannot replace my ingenuity.</p>
+            </div>
+          </div>
+        </div>
+
+        <img class="divider" src="/assets/divider.svg" width="560" height="1" alt="" />
+
+        <blockquote class="prose">
+          <p>“We may regard the present state of the universe as the effect of its past and the cause of its future.”</p>
+          <p>- Pierre-Simon Laplace</p>
+        </blockquote>
+      </section>
+    </main>
+  </body>
+</html>

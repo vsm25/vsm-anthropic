@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+
+# Local copies of videos hosted on R2
+public/assets/video/
+.DS_Store

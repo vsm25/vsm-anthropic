@@ -1,0 +1,230 @@
+/* Self-hosted and preloaded. "block" stops a fallback font from showing and then swapping. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light;
+  --color-bg: #f5f5f5;
+  --color-strong: #171717;
+  --color-muted: #737373;
+  --color-underline: #ccc;
+  --color-placeholder: #f0f0f0;
+  --color-placeholder-border: #e5e5e5;
+  --column-width: 560px;
+  --placeholder-width: 720px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--color-bg);
+}
+
+body {
+  color: var(--color-muted);
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 450;
+  letter-spacing: -0.16px;
+  line-height: 1.5;
+  font-feature-settings: 'lnum' 1, 'tnum' 1;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h2,
+p,
+ul,
+blockquote {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+}
+
+img {
+  display: block;
+}
+
+.strong,
+h2 {
+  color: var(--color-strong);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 80px;
+  width: calc(100% - 2em);
+  max-width: var(--placeholder-width);
+  margin-inline: auto;
+  padding: 80px 0;
+}
+
+.column {
+  width: 100%;
+  max-width: var(--column-width);
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+/* Intro */
+.intro-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.identity {
+  width: 201px;
+}
+
+.bio {
+  font-feature-settings: 'salt' 1, 'lnum' 1, 'tnum' 1;
+}
+
+.bio,
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.links a {
+  color: var(--color-muted);
+  font-weight: 450;
+  white-space: nowrap;
+  text-decoration: underline solid var(--color-underline);
+  text-decoration-thickness: from-font;
+  text-underline-position: from-font;
+  transition: color 0.15s ease;
+}
+
+.links a:hover {
+  color: var(--color-strong);
+}
+
+/* Media placeholder */
+.placeholder {
+  width: 100%;
+  max-width: var(--placeholder-width);
+  overflow: hidden;
+  background: var(--color-placeholder);
+  border: 1px solid var(--color-placeholder-border);
+  border-radius: 8px;
+}
+
+.placeholder video,
+.slides canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Hide WebKit's built-in video controls and play button. Firefox and other browsers on iOS
+   use WebKit and can show them when autoplay is blocked, even without the controls attribute.
+   Separate rules: one unknown selector would drop a whole selector list. */
+.showreel::-webkit-media-controls { display: none !important; -webkit-appearance: none; }
+.showreel::-webkit-media-controls-panel { display: none !important; -webkit-appearance: none; }
+.showreel::-webkit-media-controls-overlay-play-button { display: none !important; -webkit-appearance: none; }
+.showreel::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
+
+[hidden] {
+  display: none !important;
+}
+
+/* Reduced-motion slideshow */
+.slides {
+  position: relative;
+}
+
+.slides canvas {
+  cursor: pointer;
+}
+
+.slides canvas:focus-visible,
+.slides-nav button:focus-visible {
+  outline: 2px solid var(--color-strong);
+  outline-offset: -2px;
+}
+
+.slides-nav {
+  position: absolute;
+  /* Inside the light frame that is part of each image (about 2.2% x 4%). */
+  right: calc(2.2% + 8px);
+  bottom: calc(4% + 8px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 6px;
+  background: rgb(245 245 245 / 0.9);
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.slides-nav button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-strong);
+  font: inherit;
+  cursor: pointer;
+}
+
+.slides-nav button:hover {
+  background: var(--color-placeholder-border);
+}
+
+.slides-count {
+  min-width: 52px;
+  text-align: center;
+}
+
+/* Details */
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.details ul {
+  list-style: disc;
+}
+
+.details li {
+  margin-inline-start: 24px;
+}
+
+.divider {
+  width: 100%;
+  height: 1px;
+}
